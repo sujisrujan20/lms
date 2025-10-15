@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-success text-white">
+        <h4 class="mb-0"><i class="fa fa-user-tie me-2"></i>Staff Registration</h4>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Full Name</label>
+              <input type="text" name="name" class="form-control" placeholder="Enter staff's full name" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Username</label>
+              <input type="text" name="username" class="form-control" placeholder="Enter username" required>
+            </div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Password</label>
+              <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label fw-bold">Staff ID</label>
+              <input type="text" name="roll_number" class="form-control" placeholder="Enter staff ID" required>
+            </div>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label fw-bold">Mobile Number</label>
+            <input type="tel" name="mobile" class="form-control" placeholder="Enter mobile number" required>
+          </div>
+          
+          <button type="submit" class="btn btn-success">
+            <i class="fa fa-user-plus me-2"></i>Register Staff
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0">Registered Staff</h5>
+      </div>
+      <div class="card-body">
+        {% for user in users if user.role == 'staff' %}
+          <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+            <div>
+              <strong>{{ user.name }}</strong><br>
+              <small class="text-muted">{{ user.roll_number }}</small>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

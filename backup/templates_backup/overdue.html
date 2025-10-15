@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold text-danger">
+    <i class="fa fa-clock me-2"></i>Overdue Books / Defaulters
+  </h3>
+  <a href="{{ url_for('fine_management') }}" class="btn btn-warning">
+    <i class="fa fa-indian-rupee-sign me-2"></i>View All Fines
+  </a>
+</div>
+
+{% if issues %}
+<div class="alert alert-warning">
+  <i class="fa fa-exclamation-triangle me-2"></i>
+  <strong>{{ issues|length }}</strong> books are currently overdue. Please contact the borrowers immediately.
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Book</th>
+            <th>Borrower Details</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Days Overdue</th>
+            <th>Current Fine</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+          <tr class="table-warning">
+            <td>
+              <strong>{{ issue.book.title }}</strong><br>
+              <small class="text-muted">by {{ issue.book.author_obj.name if issue.book.author_obj else 'Unknown' }}</small>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="me-3">
+                  <i class="fa fa-user-circle fa-2x text-danger"></i>
+                </div>
+                <div>
+                  <strong class="text-danger">{{ issue.user.name }}</strong><br>
+                  <small class="text-muted">{{ issue.user.roll_number }} ({{ issue.user.role.title() }})</small><br>
+                  <small class="text-muted"><i class="fa fa-phone"></i> {{ issue.user.mobile }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ issue.issue_date.strftime('%Y-%m-%d') }}</td>
+            <td>
+              <span class="badge bg-danger">{{ issue.due_date.strftime('%Y-%m-%d') }}</span>
+            </td>
+            <td>
+              {% set days_overdue = (today - issue.due_date.date()).days if today > issue.due_date.date() else 0 %}
+              <span class="badge bg-warning text-dark">{{ days_overdue }} days</span>
+            </td>
+            <td>
+              <span class="badge bg-danger fs-6">Rs. {{ issue.current_fine }}</span>
+            </td>
+            <td>
+              <div class="btn-group">
+                <a href="{{ url_for('return_book', issue_id=issue.id) }}" 
+                   class="btn btn-sm btn-success"
+                   onclick="return confirm('Process return with Rs. {{ issue.current_fine }} fine?')">
+                  <i class="fa fa-check"></i> Force Return
+                </a>
+                <button class="btn btn-sm btn-info" onclick="sendReminder('{{ issue.user.mobile }}', '{{ issue.user.name }}', '{{ issue.book.title }}')">
+                  <i class="fa fa-sms"></i> SMS
+                </button>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fa fa-check-circle fa-4x text-success mb-3"></i>
+  <h4 class="text-success">Great! No overdue books</h4>
+  <p class="text-muted">All borrowed books are within their due dates</p>
+</div>
+{% endif %}
+
+<script>
+function sendReminder(mobile, userName, bookTitle) {
+  alert(`SMS Reminder sent to ${userName} (${mobile}) about overdue book: "${bookTitle}"`);
+  // In real implementation, you would make an AJAX call to send SMS
+}
+</script>
+{% endblock %}

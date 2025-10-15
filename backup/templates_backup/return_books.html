@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold">
+    <i class="fa fa-arrow-rotate-left me-2"></i>Return Books
+  </h3>
+</div>
+
+{% if issues %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Book</th>
+            <th>Borrower Details</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+          <tr>
+            <td>
+              <strong>{{ issue.book.title }}</strong><br>
+              <small class="text-muted">by {{ issue.book.author_obj.name if issue.book.author_obj else 'Unknown' }}</small>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="me-3">
+                  <i class="fa fa-user-circle fa-2x text-primary"></i>
+                </div>
+                <div>
+                  <strong>{{ issue.user.name }}</strong><br>
+                  <small class="text-muted">{{ issue.user.roll_number }} ({{ issue.user.role.title() }})</small><br>
+                  <small class="text-muted"><i class="fa fa-phone"></i> {{ issue.user.mobile }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ issue.issue_date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ issue.due_date.strftime('%Y-%m-%d') }}</td>
+            <td>
+              {% if issue.due_date.date() < today %}
+                <span class="badge bg-danger">Overdue</span>
+              {% else %}
+                <span class="badge bg-success">On Time</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{{ url_for('return_book', issue_id=issue.id) }}" class="btn btn-success btn-sm">
+                <i class="fa fa-check me-1"></i>Return
+              </a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fa fa-book fa-4x text-muted mb-3"></i>
+  <h4 class="text-muted">No books to return</h4>
+  {% if current_user.role == 'admin' %}
+    <p class="text-muted">No books are currently issued</p>
+  {% else %}
+    <p class="text-muted">You don't have any books to return</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

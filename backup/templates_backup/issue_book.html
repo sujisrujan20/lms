@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-success text-white">
+        <h5 class="mb-0"><i class="fa fa-arrow-up-right-dots me-2"></i>Issue Book</h5>
+      </div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="mb-3">
+            <label class="form-label fw-bold">Select Book</label>
+            <select name="book_id" class="form-select" required>
+              <option value="">Choose a book</option>
+              {% for book in books %}
+                <option value="{{ book.id }}">{{ book.title }} (Available: {{ book.available }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label fw-bold">Select User</label>
+            <select name="user_id" class="form-select" required>
+              <option value="">Choose user</option>
+              {% for user in users %}
+                <option value="{{ user.id }}">{{ user.name }} ({{ user.roll_number }}) - {{ user.role.title() }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          
+          <div class="mb-3">
+            <label class="form-label fw-bold">Due Days</label>
+            <input type="number" name="due_days" class="form-control" min="1" max="30" value="14" required>
+            <small class="text-muted">Default: 14 days</small>
+          </div>
+          
+          <button type="submit" class="btn btn-success w-100">
+            <i class="fa fa-arrow-up-right-dots me-2"></i>Issue Book
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-md-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Currently Issued Books</h5>
+        <span class="badge bg-primary">{{ current_issues|length }} Active Issues</span>
+      </div>
+      <div class="card-body">
+        {% if current_issues %}
+        <div class="table-responsive">
+          <table class="table table-hover">
+            <thead class="table-dark">
+              <tr>
+                <th>Book</th>
+                <th>User Details</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for issue in current_issues %}
+              <tr>
+                <td>
+                  <strong>{{ issue.book.title }}</strong><br>
+                  <small class="text-muted">by {{ issue.book.author_obj.name if issue.book.author_obj else 'Unknown' }}</small>
+                </td>
+                <td>
+                  <div class="d-flex align-items-center">
+                    <div class="me-3">
+                      <i class="fa fa-user-circle fa-2x text-primary"></i>
+                    </div>
+                    <div>
+                      <strong>{{ issue.user.name }}</strong><br>
+                      <small class="text-muted">{{ issue.user.roll_number }} ({{ issue.user.role.title() }})</small><br>
+                      <small class="text-muted"><i class="fa fa-phone"></i> {{ issue.user.mobile }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td>{{ issue.issue_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ issue.due_date.strftime('%Y-%m-%d') }}</td>
+                <td>
+                  {% if issue.due_date.date() < today %}
+                    <span class="badge bg-danger">Overdue</span>
+                  {% else %}
+                    <span class="badge bg-success">Active</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <div class="btn-group">
+                    <a href="{{ url_for('return_book', issue_id=issue.id) }}" class="btn btn-sm btn-outline-primary">
+                      <i class="fa fa-arrow-rotate-left"></i> Return
+                    </a>
+                    {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('delete_issue', issue_id=issue.id) }}" 
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Are you sure you want to delete this issue record? This will return the book to available stock.')">
+                      <i class="fa fa-trash"></i> Delete
+                    </a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+          <i class="fa fa-book fa-3x text-muted mb-3"></i>
+          <p class="text-muted">No books currently issued</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

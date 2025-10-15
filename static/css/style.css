@@ -1,0 +1,61 @@
+body {
+  background: #f4f7fa;
+  font-family: "Segoe UI", "Roboto", Arial, sans-serif;
+}
+
+.card {
+  border-radius: 20px !important;
+  box-shadow: 0 3px 24px rgba(60, 70, 110, 0.10);
+  margin-bottom: 35px;
+  padding: 30px 0;
+  transition: transform 0.15s;
+}
+
+.card:hover {
+  transform: scale(1.03);
+}
+
+.card h5 {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+}
+
+.card h2 {
+  font-size: 3rem;
+  font-weight: bold;
+}
+
+.dashboard-actions .btn {
+  font-size: 1.29rem;
+  padding: 1rem 0;
+  border-radius: 8px;
+  font-weight: bold;
+  border: none;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+  margin-bottom: 18px;
+}
+
+.dashboard-actions .btn-outline-primary { color: #0254dc; background: #e7f0fa; border: 2px solid #0254dc; }
+.dashboard-actions .btn-outline-success { color: #198754; background: #e5fbee; border: 2px solid #198754; }
+.dashboard-actions .btn-outline-danger  { color: #dc3545; background: #fde6ea; border: 2px solid #dc3545; }
+.dashboard-actions .btn-outline-warning { color: #ffc107; background: #fffbea; border: 2px solid #ffc107; }
+.dashboard-actions .btn-outline-info    { color: #17a2b8; background: #eafcff; border: 2px solid #17a2b8; }
+
+.dashboard-actions .btn-outline-primary:hover, 
+.dashboard-actions .btn-outline-success:hover, 
+.dashboard-actions .btn-outline-danger:hover, 
+.dashboard-actions .btn-outline-warning:hover,
+.dashboard-actions .btn-outline-info:hover {
+  color: #fff !important;
+  background: linear-gradient(to right, #3575ec, #0254dc);
+  border-color: #0254dc;
+  box-shadow: 0 2px 6px rgba(2,84,220,0.07);
+}
+
+@media (min-width: 500px) {
+  .dashboard-actions {
+    justify-content: center;
+    gap: 24px;
+  }
+}

@@ -1,0 +1,145 @@
+{% extends "student_base.html" %}
+{% block content %}
+<div class="row">
+    
+    <!-- Welcome Section -->
+    <div class="col-12 mb-4">
+        <div class="card border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body text-white text-center py-5">
+                <i class="fas fa-user-graduate fa-4x mb-3"></i>
+                <h1 class="fw-bold mb-2">Welcome back, {{ current_user.name }}! 🎓</h1>
+                <p class="fs-5 mb-0">Your personal library portal with all your book information</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="col-md-4 mb-4">
+        <a href="{{ url_for('student_books_library') }}" class="text-decoration-none">
+            <div class="card h-100 border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body text-white text-center py-5">
+                    <i class="fas fa-book-open fa-4x mb-3"></i>
+                    <h3 class="fw-bold mb-2">{{ total_books_in_library }}</h3>
+                    <h5 class="mb-2">Total Books in Library</h5>
+                    <p class="mb-0"><i class="fas fa-arrow-right me-2"></i>Click to explore all books</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <a href="{{ url_for('student_books_taken') }}" class="text-decoration-none">
+            <div class="card h-100 border-0" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="card-body text-white text-center py-5">
+                    <i class="fas fa-hand-holding-heart fa-4x mb-3"></i>
+                    <h3 class="fw-bold mb-2">{{ books_taken_count }}</h3>
+                    <h5 class="mb-2">Books Currently Taken</h5>
+                    <p class="mb-0"><i class="fas fa-arrow-right me-2"></i>View your issued books</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-4 mb-4">
+        <a href="{{ url_for('student_books_returned') }}" class="text-decoration-none">
+            <div class="card h-100 border-0" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="card-body text-white text-center py-5">
+                    <i class="fas fa-check-circle fa-4x mb-3"></i>
+                    <h3 class="fw-bold mb-2">{{ books_returned_count }}</h3>
+                    <h5 class="mb-2">Books Returned</h5>
+                    <p class="mb-0"><i class="fas fa-arrow-right me-2"></i>See your return history</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Currently Issued Books -->
+    {% if books_taken %}
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-books me-2"></i>Your Currently Issued Books
+                    <span class="badge bg-light text-primary ms-2">{{ books_taken_count }}</span>
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for issue in books_taken %}
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card h-100 {% if issue.days_remaining < 0 %}border-danger{% elif issue.days_remaining <= 3 %}border-warning{% else %}border-success{% endif %}">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="fas fa-book fa-2x me-3 {% if issue.days_remaining < 0 %}text-danger{% elif issue.days_remaining <= 3 %}text-warning{% else %}text-success{% endif %}"></i>
+                                    <div class="flex-grow-1">
+                                        <h6 class="card-title mb-1">{{ issue.book.title }}</h6>
+                                        <small class="text-muted">by {{ issue.book.author_obj.name if issue.book.author_obj else 'Unknown' }}</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">Issue Date:</small><br>
+                                    <span class="badge bg-info">{{ issue.issue_date.strftime('%d %b %Y') }}</span>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">Due Date:</small><br>
+                                    <span class="badge bg-secondary">{{ issue.due_date.strftime('%d %b %Y') }}</span>
+                                </div>
+                                
+                                <div class="text-center">
+                                    {% if issue.days_remaining < 0 %}
+                                        <div class="alert alert-danger py-2 mb-0">
+                                            <strong><i class="fas fa-exclamation-triangle"></i> OVERDUE!</strong><br>
+                                            {{ -issue.days_remaining }} days late<br>
+                                            <small>Expected Fine: Rs. {{ (-issue.days_remaining) * 10 }}</small>
+                                        </div>
+                                    {% elif issue.days_remaining <= 3 %}
+                                        <div class="alert alert-warning py-2 mb-0">
+                                            <strong><i class="fas fa-clock"></i> Due Soon!</strong><br>
+                                            {{ issue.days_remaining }} days remaining<br>
+                                            <small>Please return soon</small>
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-success py-2 mb-0">
+                                            <strong><i class="fas fa-check"></i> On Time</strong><br>
+                                            {{ issue.days_remaining }} days remaining<br>
+                                            <small>You're doing great!</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Books Currently Issued</h4>
+                <p class="text-muted">Visit the library to borrow books and they will appear here</p>
+                <a href="{{ url_for('student_books_library') }}" class="btn btn-primary">
+                    <i class="fas fa-search me-2"></i>Browse Library Books
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+.card {
+    transition: all 0.3s ease;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+</style>
+{% endblock %}

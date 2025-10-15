@@ -1,0 +1,71 @@
+{% extends "student_base.html" %}
+{% block content %}
+<div class="row">
+    
+    <!-- Header Section -->
+    <div class="col-12 mb-4">
+        <div class="card border-0" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+            <div class="card-body text-dark text-center py-4">
+                <h2 class="fw-bold mb-2">
+                    <i class="fas fa-warehouse me-2"></i>Location Racks
+                </h2>
+                <p class="mb-0">Browse books by their physical locations in the library</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Racks -->
+    {% if racks %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-map-marked-alt me-2"></i>All Location Racks
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for rack in racks %}
+                    <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+                        <a href="{{ url_for('student_rack_books', rack_id=rack.id) }}" class="text-decoration-none">
+                            <div class="card h-100 border-primary rack-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-warehouse fa-4x text-primary mb-3"></i>
+                                    <h5 class="card-title">Rack {{ rack.code }}</h5>
+                                    <p class="text-muted mb-2">{{ rack.books.count() }} books available</p>
+                                    <span class="badge bg-primary">Click to View Books</span>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-warehouse fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Location Racks Found</h4>
+                <p class="text-muted">Location racks will appear here once they are set up</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+.rack-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+.rack-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    border-color: #0d6efd !important;
+}
+</style>
+{% endblock %}

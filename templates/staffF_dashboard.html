@@ -1,0 +1,218 @@
+{% extends "staff_base.html" %}
+{% block content %}
+<div class="row">
+    
+    <!-- Welcome Section -->
+    <div class="col-12 mb-4">
+        <div class="card border-0" style="background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 100%);">
+            <div class="card-body text-white text-center py-5">
+                <i class="fas fa-user-tie fa-4x mb-3"></i>
+                <h1 class="fw-bold mb-2">Welcome back, {{ current_user.name }}! 👔</h1>
+                <p class="fs-5 mb-0">Staff portal with enhanced library access and your personal books</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="col-md-6 col-lg-3 mb-4">
+        <a href="{{ url_for('staff_books_library') }}" class="text-decoration-none">
+            <div class="card h-100 border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body text-white text-center py-4">
+                    <i class="fas fa-book-open fa-3x mb-3"></i>
+                    <h4 class="fw-bold mb-2">{{ total_books_in_library }}</h4>
+                    <h6 class="mb-2">Total Books in Library</h6>
+                    <p class="mb-0 small"><i class="fas fa-arrow-right me-2"></i>Browse all books</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-4">
+        <a href="{{ url_for('staff_books_taken') }}" class="text-decoration-none">
+            <div class="card h-100 border-0" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="card-body text-white text-center py-4">
+                    <i class="fas fa-hand-holding-heart fa-3x mb-3"></i>
+                    <h4 class="fw-bold mb-2">{{ books_taken_count }}</h4>
+                    <h6 class="mb-2">My Books Taken</h6>
+                    <p class="mb-0 small"><i class="fas fa-arrow-right me-2"></i>View your books</p>
+                </div>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-6 col-lg-3 mb-4">
+        <a href="{{ url_for('staff_books_returned') }}" class="text-decoration-none">
+            <div class="card h-100 border-0" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="card-body text-white text-center py-4">
+                    <i class="fas fa-check-circle fa-3x mb-3"></i>
+                    <h4 class="fw-bold mb-2">{{ books_returned_count }}</h4>
+                    <h6 class="mb-2">My Books Returned</h6>
+                    <p class="mb-0 small"><i class="fas fa-arrow-right me-2"></i>View return history</p>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card h-100 border-0" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <div class="card-body text-white text-center py-4">
+                <i class="fas fa-chart-line fa-3x mb-3"></i>
+                <h4 class="fw-bold mb-2">{{ total_overdue_books }}</h4>
+                <h6 class="mb-2">Library Overdue Books</h6>
+                <p class="mb-0 small"><i class="fas fa-info-circle me-2"></i>Library overview</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Library Overview -->
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Library Overview (Staff Access)
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-book-open fa-2x text-primary mb-2"></i>
+                            <h5 class="mb-1">{{ total_books_in_library }}</h5>
+                            <small class="text-muted">Total Books</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-arrow-up fa-2x text-success mb-2"></i>
+                            <h5 class="mb-1">{{ total_issued_books }}</h5>
+                            <small class="text-muted">Currently Issued</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <div class="p-3 bg-light rounded">
+                            <i class="fas fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                            <h5 class="mb-1">{{ total_overdue_books }}</h5>
+                            <small class="text-muted">Overdue Books</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Staff Personal Books -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-user me-2"></i>Your Personal Stats
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="mb-3">
+                        <h3 class="text-primary">{{ books_taken_count }}</h3>
+                        <small class="text-muted">Books Currently Taken</small>
+                    </div>
+                    <div class="mb-3">
+                        <h3 class="text-success">{{ books_returned_count }}</h3>
+                        <small class="text-muted">Books Returned</small>
+                    </div>
+                    <a href="{{ url_for('staff_books_taken') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-eye me-1"></i>View My Books
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Currently Issued Books (Staff's Personal Books) -->
+    {% if books_taken %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-books me-2"></i>Your Currently Issued Books
+                    <span class="badge bg-light text-primary ms-2">{{ books_taken_count }}</span>
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for issue in books_taken %}
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card h-100 {% if issue.days_remaining < 0 %}border-danger{% elif issue.days_remaining <= 3 %}border-warning{% else %}border-success{% endif %}">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center mb-3">
+                                    <i class="fas fa-book fa-2x me-3 {% if issue.days_remaining < 0 %}text-danger{% elif issue.days_remaining <= 3 %}text-warning{% else %}text-success{% endif %}"></i>
+                                    <div class="flex-grow-1">
+                                        <h6 class="card-title mb-1">{{ issue.book.title }}</h6>
+                                        <small class="text-muted">by {{ issue.book.author_obj.name if issue.book.author_obj else 'Unknown' }}</small>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">Issue Date:</small><br>
+                                    <span class="badge bg-info">{{ issue.issue_date.strftime('%d %b %Y') }}</span>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <small class="text-muted">Due Date:</small><br>
+                                    <span class="badge bg-secondary">{{ issue.due_date.strftime('%d %b %Y') }}</span>
+                                </div>
+                                
+                                <div class="text-center">
+                                    {% if issue.days_remaining < 0 %}
+                                        <div class="alert alert-danger py-2 mb-0">
+                                            <strong><i class="fas fa-exclamation-triangle"></i> OVERDUE!</strong><br>
+                                            {{ -issue.days_remaining }} days late<br>
+                                            <small>Expected Fine: Rs. {{ (-issue.days_remaining) * 10 }}</small>
+                                        </div>
+                                    {% elif issue.days_remaining <= 3 %}
+                                        <div class="alert alert-warning py-2 mb-0">
+                                            <strong><i class="fas fa-clock"></i> Due Soon!</strong><br>
+                                            {{ issue.days_remaining }} days remaining<br>
+                                            <small>Please return soon</small>
+                                        </div>
+                                    {% else %}
+                                        <div class="alert alert-success py-2 mb-0">
+                                            <strong><i class="fas fa-check"></i> On Time</strong><br>
+                                            {{ issue.days_remaining }} days remaining<br>
+                                            <small>Keep it up!</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-4">
+                <i class="fas fa-hand-holding-heart fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No Books Currently Issued</h5>
+                <p class="text-muted">Visit the library to borrow books and they will appear here</p>
+                <a href="{{ url_for('staff_books_library') }}" class="btn btn-warning">
+                    <i class="fas fa-search me-2"></i>Browse Library Books
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+.card {
+    transition: all 0.3s ease;
+}
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+</style>
+{% endblock %}

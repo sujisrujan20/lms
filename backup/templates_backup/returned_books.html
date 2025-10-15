@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-bold">
+    <i class="fa fa-thumbs-up me-2"></i>Returned Books
+  </h3>
+  <span class="badge bg-success fs-6">Total Returned: {{ issues|length }}</span>
+</div>
+
+{% if issues %}
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Book Title</th>
+            <th>Student/Staff Details</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Return Date</th>
+            <th>Fine</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for issue in issues %}
+          <tr>
+            <td>
+              <strong>{{ issue.book.title }}</strong>
+            </td>
+            <td>
+              <div class="d-flex align-items-center">
+                <div class="me-3">
+                  <i class="fa fa-user-circle fa-2x text-primary"></i>
+                </div>
+                <div>
+                  <strong>{{ issue.user.name }}</strong><br>
+                  <small class="text-muted">{{ issue.user.roll_number }} ({{ issue.user.role.title() }})</small><br>
+                  <small class="text-muted"><i class="fa fa-phone"></i> {{ issue.user.mobile }}</small>
+                </div>
+              </div>
+            </td>
+            <td>{{ issue.issue_date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ issue.due_date.strftime('%Y-%m-%d') }}</td>
+            <td>
+              <span class="badge bg-success">{{ issue.return_date.strftime('%Y-%m-%d') }}</span>
+            </td>
+            <td>
+              {% if issue.fine > 0 %}
+                <span class="badge bg-danger">Rs. {{ issue.fine }}</span>
+              {% else %}
+                <span class="badge bg-success">No Fine</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge bg-info">Returned</span>
+            </td>
+            <td>
+              {% if current_user.role == 'admin' %}
+              <a href="{{ url_for('delete_issue', issue_id=issue.id) }}" 
+                 class="btn btn-sm btn-outline-danger"
+                 onclick="return confirm('Are you sure you want to delete this return record? This action cannot be undone.')">
+                <i class="fa fa-trash"></i> Delete
+              </a>
+              {% else %}
+              <span class="text-muted">View Only</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="text-center py-5">
+  <i class="fa fa-book fa-4x text-muted mb-3"></i>
+  <h4 class="text-muted">No books have been returned yet</h4>
+  <p class="text-muted">Books will appear here once they are returned</p>
+</div>
+{% endif %}
+{% endblock %}

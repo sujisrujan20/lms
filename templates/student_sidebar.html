@@ -1,0 +1,53 @@
+<div class="sidebar d-flex flex-column">
+  <!-- Logo and User Info -->
+  <div class="text-center py-4">
+    <h4 class="text-white mb-3">
+      <i class="fas fa-graduation-cap me-2"></i>Library Management System
+    </h4>
+    <div class="user-info p-3 rounded">
+      <div class="d-flex align-items-center justify-content-center">
+        <i class="fas fa-user-graduate fa-2x text-white me-3"></i>
+        <div class="text-white">
+          <strong>{{ current_user.name }}</strong><br>
+          <small>{{ current_user.roll_number }}</small><br>
+          <small class="badge bg-primary">Student</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Menu -->
+  <nav class="nav flex-column flex-grow-1">
+    <a class="nav-link {% if request.endpoint=='student_dashboard' %}active{% endif %}" 
+       href="{{ url_for('student_dashboard') }}">
+      <i class="fas fa-tachometer-alt"></i> Dashboard
+    </a>
+    
+    <a class="nav-link {% if request.endpoint=='student_books_library' %}active{% endif %}" 
+       href="{{ url_for('student_books_library') }}">
+      <i class="fas fa-book-open"></i> Total Books in Library
+    </a>
+    
+    <a class="nav-link {% if request.endpoint=='student_books_taken' %}active{% endif %}" 
+       href="{{ url_for('student_books_taken') }}">
+      <i class="fas fa-hand-holding-heart"></i> Books Currently Taken
+    </a>
+    
+    <a class="nav-link {% if request.endpoint=='student_books_returned' %}active{% endif %}" 
+       href="{{ url_for('student_books_returned') }}">
+      <i class="fas fa-check-circle"></i> Books Returned
+    </a>
+    
+    <a class="nav-link {% if request.endpoint=='student_location_racks' %}active{% endif %}" 
+       href="{{ url_for('student_location_racks') }}">
+      <i class="fas fa-warehouse"></i> Location Racks
+    </a>
+  </nav>
+
+  <!-- Bottom Section -->
+  <div class="mt-auto p-3">
+    <div class="text-center">
+      <small class="text-light">© 2025 Library Management System</small>
+    </div>
+  </div>
+</div>

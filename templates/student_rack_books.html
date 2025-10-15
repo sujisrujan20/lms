@@ -1,0 +1,81 @@
+{% extends "student_base.html" %}
+{% block content %}
+<div class="row">
+    
+    <!-- Header Section -->
+    <div class="col-12 mb-4">
+        <div class="card border-0" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body text-white">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h2 class="fw-bold mb-2">
+                            <i class="fas fa-warehouse me-2"></i>Rack {{ rack.code }}
+                        </h2>
+                        <p class="mb-0">{{ books|length }} books in this location</p>
+                    </div>
+                    <a href="{{ url_for('student_location_racks') }}" class="btn btn-light">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Racks
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Books in Rack -->
+    {% if books %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-books me-2"></i>Books in Rack {{ rack.code }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for book in books %}
+                    <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
+                        <div class="card h-100 {% if book.available > 0 %}border-success{% else %}border-danger{% endif %}">
+                            <div class="card-body">
+                                <div class="text-center mb-3">
+                                    <i class="fas fa-book fa-3x {% if book.available > 0 %}text-success{% else %}text-danger{% endif %}"></i>
+                                </div>
+                                
+                                <h6 class="card-title text-center mb-2">{{ book.title }}</h6>
+                                <p class="text-muted text-center small mb-3">
+                                    by {{ book.author_obj.name if book.author_obj else 'Unknown Author' }}
+                                </p>
+                                
+                                <div class="text-center">
+                                    <span class="badge bg-info mb-2">{{ book.category_obj.name if book.category_obj else 'Unknown' }}</span><br>
+                                    
+                                    {% if book.available > 0 %}
+                                        <span class="badge bg-success">{{ book.available }}/{{ book.copies }} Available</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Out of Stock</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-book-open fa-4x text-muted mb-3"></i>
+                <h4 class="text-muted">No Books in This Rack</h4>
+                <p class="text-muted">This location rack is currently empty</p>
+                <a href="{{ url_for('student_location_racks') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to All Racks
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

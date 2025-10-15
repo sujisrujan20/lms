@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-center">
+    <div class="col-lg-8">
+      
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+          <i class="fas fa-edit me-2"></i>Edit Book
+        </h3>
+        <a href="{{ url_for('books') }}" class="btn btn-secondary">
+          <i class="fas fa-arrow-left me-2"></i>Back to Books
+        </a>
+      </div>
+
+      <!-- Edit Form -->
+      <div class="card shadow-lg">
+        <div class="card-header bg-warning text-dark">
+          <h5 class="mb-0">
+            <i class="fas fa-book-open me-2"></i>Edit Book: {{ book.title }}
+          </h5>
+        </div>
+        <div class="card-body">
+          <form method="POST">
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Book Title</label>
+                <input type="text" name="title" class="form-control" value="{{ book.title }}" required>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Author</label>
+                <select name="author" class="form-select" required>
+                  {% for author in authors %}
+                  <option value="{{ author.id }}" {% if author.id == book.author %}selected{% endif %}>
+                    {{ author.name }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Category</label>
+                <select name="category" class="form-select" required>
+                  {% for category in categories %}
+                  <option value="{{ category.id }}" {% if category.id == book.category %}selected{% endif %}>
+                    {{ category.name }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label fw-bold">Location Rack</label>
+                <select name="location_rack" class="form-select" required>
+                  {% for rack in racks %}
+                  <option value="{{ rack.id }}" {% if rack.id == book.location_rack %}selected{% endif %}>
+                    {{ rack.code }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-12 mb-3">
+                <label class="form-label fw-bold">Total Copies</label>
+                <input type="number" name="copies" class="form-control" value="{{ book.copies }}" 
+                       min="1" max="100" required>
+                <small class="text-muted">
+                  Currently {{ book.copies - book.available }} copies are issued. 
+                  Available: {{ book.available }}
+                </small>
+              </div>
+            </div>
+            
+            <div class="text-center">
+              <button type="submit" class="btn btn-warning btn-lg me-2">
+                <i class="fas fa-save me-2"></i>Update Book
+              </button>
+              <a href="{{ url_for('books') }}" class="btn btn-secondary btn-lg">
+                <i class="fas fa-times me-2"></i>Cancel
+              </a>
+            </div>
+          </form>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

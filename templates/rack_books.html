@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-center">
+    <div class="col-lg-10">
+      
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+          <i class="fa fa-warehouse me-2"></i>Books in Rack {{ rack.code }}
+        </h3>
+        <div>
+          <a href="{{ url_for('location_rack') }}" class="btn btn-secondary me-2">
+            <i class="fa fa-arrow-left me-2"></i>Back to Racks
+          </a>
+          <span class="badge bg-primary fs-6">{{ books|length }} Books</span>
+        </div>
+      </div>
+
+      {% if books %}
+      <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0 text-center">All Books in {{ rack.code }}</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-dark">
+                <tr class="text-center">
+                  <th>#</th>
+                  <th>Book Title</th>
+                  <th>Author</th>
+                  <th>Category</th>
+                  <th>Total Copies</th>
+                  <th>Available</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for book in books %}
+                <tr class="text-center">
+                  <td><strong>{{ loop.index }}</strong></td>
+                  <td>
+                    <div class="d-flex align-items-center justify-content-center">
+                      <i class="fa fa-book text-primary me-2"></i>
+                      <div>
+                        <strong>{{ book.title }}</strong>
+                      </div>
+                    </div>
+                  </td>
+                  <td>{{ book.author_obj.name if book.author_obj else 'Unknown' }}</td>
+                  <td>
+                    <span class="badge bg-info">{{ book.category_obj.name if book.category_obj else 'Unknown' }}</span>
+                  </td>
+                  <td>
+                    <span class="badge bg-secondary fs-6">{{ book.copies }}</span>
+                  </td>
+                  <td>
+                    <span class="badge bg-primary fs-6">{{ book.available }}</span>
+                  </td>
+                  <td>
+                    {% if book.available > 0 %}
+                      <span class="badge bg-success">Available</span>
+                    {% else %}
+                      <span class="badge bg-danger">Out of Stock</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if current_user.role == 'admin' %}
+                    <a href="{{ url_for('delete_book_from_rack', book_id=book.id, rack_id=rack.id) }}" 
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Are you sure you want to delete the book: {{ book.title }}? This action cannot be undone.')">
+                      <i class="fa fa-trash"></i> Delete
+                    </a>
+                    {% else %}
+                    <span class="text-muted">View Only</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {% else %}
+      <div class="text-center py-5">
+        <i class="fa fa-book fa-4x text-muted mb-3"></i>
+        <h4 class="text-muted">No books found in rack {{ rack.code }}</h4>
+        <p class="text-muted">Add books to this location rack from the Books section</p>
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('books') }}" class="btn btn-primary">
+          <i class="fa fa-plus me-2"></i>Add Books
+        </a>
+        {% endif %}
+      </div>
+      {% endif %}
+      
+    </div>
+  </div>
+</div>
+{% endblock %}

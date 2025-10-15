@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-center">
+    <div class="col-lg-10">
+      
+      <!-- Welcome Header -->
+      <div class="text-center mb-5">
+        <h2 class="fw-bold text-warning">
+          <i class="fa fa-user-tie me-2"></i>Staff Portal
+        </h2>
+        <p class="text-muted fs-5">Welcome back, {{ current_user.name }}!</p>
+      </div>
+
+      <!-- Statistics Cards -->
+      <div class="row g-4 mb-5 justify-content-center">
+        <div class="col-md-6 col-lg-3">
+          <div class="card text-center text-white dashboard-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body py-4">
+              <i class="fa fa-book-open fa-3x mb-3"></i>
+              <h6 class="card-title">Total Books in Library</h6>
+              <span class="display-5 fw-bold">{{ total_books_in_library }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+          <div class="card text-center text-white dashboard-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+            <div class="card-body py-4">
+              <i class="fa fa-hand-holding-heart fa-3x mb-3"></i>
+              <h6 class="card-title">My Books Taken</h6>
+              <span class="display-5 fw-bold">{{ books_taken_count }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+          <div class="card text-center text-white dashboard-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+            <div class="card-body py-4">
+              <i class="fa fa-check-circle fa-3x mb-3"></i>
+              <h6 class="card-title">My Books Returned</h6>
+              <span class="display-5 fw-bold">{{ books_returned_count }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+          <div class="card text-center text-white dashboard-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+            <div class="card-body py-4">
+              <i class="fa fa-exclamation-triangle fa-3x mb-3"></i>
+              <h6 class="card-title">Total Overdue Books</h6>
+              <span class="display-5 fw-bold">{{ total_overdue_books }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Staff's Currently Issued Books -->
+      {% if books_taken %}
+      <div class="card shadow-lg mb-5">
+        <div class="card-header bg-warning text-dark">
+          <h4 class="mb-0 text-center">
+            <i class="fa fa-books me-2"></i>Your Currently Issued Books
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            {% for issue in books_taken %}
+            <div class="col-md-6 col-lg-4 mb-4">
+              <div class="card h-100 {% if issue.days_remaining < 0 %}border-danger{% elif issue.days_remaining <= 3 %}border-warning{% else %}border-success{% endif %}">
+                <div class="card-body text-center">
+                  <i class="fa fa-book fa-3x mb-3 {% if issue.days_remaining < 0 %}text-danger{% elif issue.days_remaining <= 3 %}text-warning{% else %}text-success{% endif %}"></i>
+                  <h5 class="card-title">{{ issue.book.title }}</h5>
+                  <p class="text-muted mb-2">by {{ issue.book.author_obj.name if issue.book.author_obj else 'Unknown' }}</p>
+                  
+                  <div class="mb-3">
+                    <small class="text-muted">Issue Date:</small><br>
+                    <span class="badge bg-info">{{ issue.issue_date.strftime('%Y-%m-%d') }}</span>
+                  </div>
+                  
+                  <div class="mb-3">
+                    <small class="text-muted">Due Date:</small><br>
+                    <span class="badge bg-secondary">{{ issue.due_date.strftime('%Y-%m-%d') }}</span>
+                  </div>
+                  
+                  <div class="mb-3">
+                    <small class="text-muted">Status:</small><br>
+                    {% if issue.days_remaining < 0 %}
+                      <span class="badge bg-danger fs-6">
+                        <i class="fa fa-exclamation-triangle"></i> {{ -issue.days_remaining }} days overdue
+                      </span>
+                    {% elif issue.days_remaining <= 3 %}
+                      <span class="badge bg-warning text-dark fs-6">
+                        <i class="fa fa-clock"></i> {{ issue.days_remaining }} days remaining
+                      </span>
+                    {% else %}
+                      <span class="badge bg-success fs-6">
+                        <i class="fa fa-check"></i> {{ issue.days_remaining }} days remaining
+                      </span>
+                    {% endif %}
+                  </div>
+                  
+                  {% if issue.days_remaining < 0 %}
+                  <div class="alert alert-danger">
+                    <strong>Overdue!</strong><br>
+                    Expected Fine: Rs. {{ (-issue.days_remaining) * 10 }}
+                  </div>
+                  {% elif issue.days_remaining <= 3 %}
+                  <div class="alert alert-warning">
+                    <strong>Due Soon!</strong><br>
+                    Please return soon
+                  </div>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Library Statistics for Staff -->
+      <div class="row justify-content-center mt-5">
+        <div class="col-lg-8">
+          <div class="card bg-light">
+            <div class="card-body text-center">
+              <h5 class="text-warning mb-3">Library Overview (Staff View)</h5>
+              <div class="row">
+                <div class="col-3">
+                  <div class="p-3">
+                    <i class="fa fa-book-open fa-2x text-info mb-2"></i>
+                    <h6>Total Books</h6>
+                    <span class="badge bg-info fs-6">{{ total_books_in_library }}</span>
+                  </div>
+                </div>
+                <div class="col-3">
+                  <div class="p-3">
+                    <i class="fa fa-arrow-up fa-2x text-primary mb-2"></i>
+                    <h6>Currently Issued</h6>
+                    <span class="badge bg-primary fs-6">{{ total_issued_books }}</span>
+                  </div>
+                </div>
+                <div class="col-3">
+                  <div class="p-3">
+                    <i class="fa fa-exclamation-triangle fa-2x text-danger mb-2"></i>
+                    <h6>Overdue Books</h6>
+                    <span class="badge bg-danger fs-6">{{ total_overdue_books }}</span>
+                  </div>
+                </div>
+                <div class="col-3">
+                  <div class="p-3">
+                    <i class="fa fa-hand-holding-heart fa-2x text-success mb-2"></i>
+                    <h6>My Books</h6>
+                    <span class="badge bg-success fs-6">{{ books_taken_count }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<style>
+.dashboard-card {
+  border-radius: 16px;
+  transition: all 0.3s ease;
+  border: none;
+  overflow: hidden;
+}
+.dashboard-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+</style>
+{% endblock %}

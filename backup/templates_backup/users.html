@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-center">
+    <div class="col-lg-11">
+      
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+          <i class="fa fa-users me-2"></i>User Management
+        </h3>
+        <span class="badge bg-info fs-6">Total Users: {{ users|length }}</span>
+      </div>
+
+      <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+          <h5 class="mb-0 text-center">All Users</h5>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle">
+              <thead class="table-dark">
+                <tr class="text-center">
+                  <th>#</th>
+                  <th>User Details</th>
+                  <th>Role</th>
+                  <th>Contact</th>
+                  <th>Active Books</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for user in users %}
+                <tr class="text-center">
+                  <td><strong>{{ loop.index }}</strong></td>
+                  <td>
+                    <div class="d-flex align-items-center justify-content-center">
+                      <div class="me-3">
+                        {% if user.role == 'admin' %}
+                          <i class="fa fa-user-shield fa-2x text-danger"></i>
+                        {% elif user.role == 'staff' %}
+                          <i class="fa fa-user-tie fa-2x text-warning"></i>
+                        {% else %}
+                          <i class="fa fa-user-graduate fa-2x text-primary"></i>
+                        {% endif %}
+                      </div>
+                      <div>
+                        <strong>{{ user.name }}</strong><br>
+                        <small class="text-muted">{{ user.roll_number }}</small><br>
+                        <small class="text-muted">{{ user.username }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    {% if user.role == 'admin' %}
+                      <span class="badge bg-danger fs-6">{{ user.role.title() }}</span>
+                    {% elif user.role == 'staff' %}
+                      <span class="badge bg-warning text-dark fs-6">{{ user.role.title() }}</span>
+                    {% else %}
+                      <span class="badge bg-primary fs-6">{{ user.role.title() }}</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <i class="fa fa-phone text-muted"></i> {{ user.mobile }}
+                  </td>
+                  <td>
+                    {% set active_issues_count = user.issues.filter_by(return_date=None).count() %}
+                    {% if active_issues_count > 0 %}
+                      <span class="badge bg-warning text-dark fs-6">{{ active_issues_count }} Books</span>
+                    {% else %}
+                      <span class="badge bg-success fs-6">0 Books</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% set active_issues_count = user.issues.filter_by(return_date=None).count() %}
+                    {% if active_issues_count > 0 %}
+                      <span class="badge bg-warning text-dark">Active Issues</span>
+                    {% else %}
+                      <span class="badge bg-success">No Active Issues</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if current_user.role == 'admin' and user.id != current_user.id %}
+                    <a href="{{ url_for('delete_user', user_id=user.id) }}" 
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Are you sure you want to delete user: {{ user.name }}? This action cannot be undone if they have no active issues or unpaid fines.')">
+                      <i class="fa fa-trash"></i> Delete
+                    </a>
+                    {% elif user.id == current_user.id %}
+                    <span class="badge bg-secondary">Current User</span>
+                    {% else %}
+                    <span class="text-muted">View Only</span>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </div>
+</div>
+{% endblock %}
